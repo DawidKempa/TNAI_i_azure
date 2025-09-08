@@ -29,14 +29,24 @@ namespace LibrarySystem.Core.Models
         [Display(Name = "Nazwisko")]
         [Column("LastName")]
         public string LastName { get; set; }
+
+        [Column("Role")]
+        public string Role { get; set; } = UserRoles.Reader;
         
-        [Column("RegisterDate")]
-        public DateTime RegisterDate { get; set; }
-        
+
+        [Column("ReaderId")]
+        public int? ReaderId { get; set; }
+
         [Column("IsActive")]
         public bool IsActive { get; set; } = true;
-        
-        [Column("Role")]
-        public string Role { get; set; } = "User";
+
+        [Column("RegisterDate")]
+        public DateTime RegisterDate { get; set; } = DateTime.UtcNow;
+    }
+
+    public static class UserRoles
+    {
+        public const string Librarian = "Librarian";
+        public const string Reader = "Reader";
     }
 }

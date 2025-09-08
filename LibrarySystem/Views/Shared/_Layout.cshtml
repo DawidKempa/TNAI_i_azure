@@ -31,47 +31,87 @@
                 <ul class="navbar-nav flex-grow-1">
                     <li class="nav-item mx-1">
                         <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Home" asp-action="Index">
-                            <i class="fas fa-home me-2"></i>Strona główna
+                            <i class="fas fa-home me-2"></i>Strona glowna
                         </a>
                     </li>
                     @if (User.Identity.IsAuthenticated)
                     {
-                    <li class="nav-item mx-1">
-                        <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Books" asp-action="Index">
-                            <i class="fas fa-book me-2"></i>Książki
-                        </a>
-                    </li>
-                    <li class="nav-item mx-1">
-                        <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Loans" asp-action="Index">
-                            <i class="fas fa-handshake me-2"></i>Wypożyczenia
-                        </a>
-                    </li>
-                    <li class="nav-item mx-1">
-                        <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Readers" asp-action="Index">
-                            <i class="fas fa-users me-2"></i>Czytelnicy
-                        </a>
-                    </li>
+                        @if (User.IsInRole("Librarian"))
+                        {
+                            <!-- Menu TYLKO dla bibliotekarzy -->
+                            <li class="nav-item mx-1">
+                                <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Books" asp-action="Index">
+                                    <i class="fas fa-book me-2"></i>Ksiazki
+                                </a>
+                            </li>
+                            <li class="nav-item mx-1">
+                                <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Loans" asp-action="Index">
+                                    <i class="fas fa-handshake me-2"></i>Wypozyczenia
+                                </a>
+                            </li>
+                            <li class="nav-item mx-1">
+                                <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="Readers" asp-action="Index">
+                                    <i class="fas fa-users me-2"></i>Czytelnicy
+                                </a>
+                            </li>
+                        }
+                        else if (User.IsInRole("Reader"))
+                        {
+                            <!-- Menu TYLKO dla czytelników - BEZ dostępu do katalogu książek -->
+                            <li class="nav-item mx-1">
+                                <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="MyLoans" asp-action="Index">
+                                    <i class="fas fa-bookmark me-2"></i>Moje wypozyczenia
+                                </a>
+                            </li>
+                            <li class="nav-item mx-1">
+                                <a class="nav-link text-white rounded-2 px-3" asp-area="" asp-controller="MyLoans" asp-action="Active">
+                                    <i class="fas fa-clock me-2"></i>Aktywne
+                                </a>
+                            </li>
+                        }
                     }
                 </ul>
 
                 <div class="navbar-nav d-flex flex-row align-items-center">
                     @if (User.Identity.IsAuthenticated)
                     {
-                    <span class="navbar-text me-3 text-white">
-                            <i class="fas fa-user-circle me-2"></i>@User.Identity.Name!
+                        <span class="navbar-text me-3 text-white">
+                            <i class="fas fa-user-circle me-2"></i>@User.Identity.Name
+                            @if (User.IsInRole("Reader"))
+                            {
+                                <small class="badge bg-info ms-1">Czytelnik</small>
+                            }
+                            else if (User.IsInRole("Librarian"))
+                            {
+                                <small class="badge bg-warning ms-1">Bibliotekarz</small>
+                            }
                         </span>
-                    <a class="nav-link text-white bg-danger rounded-2 px-3" asp-area="" asp-controller="Account" asp-action="Logout">
-                        <i class="fas fa-sign-out-alt me-2"></i>Wyloguj
-                    </a>
+                        <a class="nav-link text-white bg-danger rounded-2 px-3" asp-area="" asp-controller="Account" asp-action="Logout">
+                            <i class="fas fa-sign-out-alt me-2"></i>Wyloguj
+                        </a>
                     }
                     else
                     {
-                    <a class="nav-link text-white bg-success rounded-2 px-3 me-2" asp-area="" asp-controller="Account" asp-action="Login">
-                        <i class="fas fa-sign-in-alt me-2"></i>Zaloguj
-                    </a>
-                    <a class="nav-link text-white bg-info rounded-2 px-3" asp-area="" asp-controller="Account" asp-action="Register">
-                        <i class="fas fa-user-plus me-2"></i>Rejestracja
-                    </a>
+                        <a class="nav-link text-white bg-success rounded-2 px-3 me-2" asp-area="" asp-controller="Account" asp-action="Login">
+                            <i class="fas fa-sign-in-alt me-2"></i>Zaloguj
+                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-info dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-plus me-2"></i>Rejestracja
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="RegisterReader">
+                                        <i class="fas fa-user me-2"></i>Jako czytelnik
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Register">
+                                        <i class="fas fa-user-tie me-2"></i>Jako bibliotekarz
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     }
                 </div>
             </div>
@@ -89,7 +129,7 @@
     <div class="container">
         <div class="text-center">
             <small class="text-white-50">
-                &copy; 2025 System Biblioteczny. Wykonane przez Łukasza Kowalewskiego i Dawida Kempę.
+                &copy; 2025 System Biblioteczny. Wykonane przez Lukasza Kowalewskiego i Dawida Kempe.
             </small>
         </div>
     </div>

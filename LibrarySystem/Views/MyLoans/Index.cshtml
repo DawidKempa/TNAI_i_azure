@@ -1,0 +1,92 @@
+@model List<LibrarySystem.Core.Models.Loan>
+
+@{
+    ViewData["Title"] = "Moje wypożyczenia";
+}
+
+<h1>Moje wypożyczenia</h1>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <a asp-action="Active" class="btn btn-info">
+            <i class="fas fa-clock me-2"></i>Tylko aktywne wypożyczenia
+        </a>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Łącznie wypożyczeń: <strong>@Model.Count</strong> 
+                | Aktywnych: <strong>@Model.Count(l => l.ReturnDate == null)</strong>
+                | Zwróconych: <strong>@Model.Count(l => l.ReturnDate != null)</strong>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>Książka</th>
+            <th>Data wypożyczenia</th>
+            <th>Termin zwrotu</th>
+            <th>Data zwrotu</th>
+            <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var loan in Model.OrderByDescending(l => l.LoanDate))
+        {
+            <tr class="@(loan.ReturnDate == null && loan.DueDate < DateTime.Now ? "table-warning" : "")">
+                <td>
+                    <strong>@loan.Book.Title</strong><br>
+                    <small class="text-muted">@loan.Book.Author</small>
+                </td>
+                <td>@loan.LoanDate.ToString("dd.MM.yyyy")</td>
+                <td>
+                    @loan.DueDate.ToString("dd.MM.yyyy")
+                    @if (loan.ReturnDate == null && loan.DueDate < DateTime.Now)
+                    {
+                        <br><small class="text-danger"><i class="fas fa-exclamation-triangle"></i> Przeterminowane</small>
+                    }
+                </td>
+                <td>
+                    @if (loan.ReturnDate.HasValue)
+                    {
+                        @loan.ReturnDate.Value.ToString("dd.MM.yyyy")
+                    }
+                    else
+                    {
+                        <span class="text-muted">-</span>
+                    }
+                </td>
+                <td>
+                    @if (loan.ReturnDate.HasValue)
+                    {
+                        <span class="badge bg-success">Zwrócona</span>
+                    }
+                    else if (loan.DueDate < DateTime.Now)
+                    {
+                        <span class="badge bg-danger">Przeterminowana</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary">Aktywna</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info text-center">
+        <i class="fas fa-book me-2"></i>
+        <h5>Nie masz jeszcze żadnych wypożyczeń</h5>
+        <p class="mb-0">Skontaktuj się z bibliotekarzem, aby wypożyczyć książki.</p>
+    </div>
+}

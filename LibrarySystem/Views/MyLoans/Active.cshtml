@@ -1,0 +1,134 @@
+@model List<LibrarySystem.Core.Models.Loan>
+
+@{
+    ViewData["Title"] = "Moje aktywne wypożyczenia";
+}
+
+<h1>Moje aktywne wypożyczenia</h1>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-list me-2"></i>Wszystkie wypożyczenia
+        </a>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row">
+        <div class="col-md-12">
+            <div class="alert alert-primary">
+                <i class="fas fa-book-open me-2"></i>
+                Masz obecnie <strong>@Model.Count</strong> aktywnych wypożyczeń.
+                @{
+                    var overdue = Model.Where(l => l.DueDate < DateTime.Now).Count();
+                }
+                @if (overdue > 0)
+                {
+                    <br><span class="text-danger">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        <strong>@overdue</strong> wypożyczeń jest przeterminowanych!
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var loan in Model.OrderBy(l => l.DueDate))
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 @(loan.DueDate < DateTime.Now ? "border-danger" : "border-primary")">
+                    @if (loan.DueDate < DateTime.Now)
+                    {
+                        <div class="card-header bg-danger text-white">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Przeterminowane
+                        </div>
+                    }
+                    else if (loan.DueDate <= DateTime.Now.AddDays(3))
+                    {
+                        <div class="card-header bg-warning text-dark">
+                            <i class="fas fa-clock me-2"></i>Wkrótce termin zwrotu
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="card-header bg-primary text-white">
+                            <i class="fas fa-book me-2"></i>Aktywne wypożyczenie
+                        </div>
+                    }
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">@loan.Book.Title</h5>
+                        <p class="card-text">
+                            <strong>Autor:</strong> @loan.Book.Author<br>
+                            <strong>ISBN:</strong> @loan.Book.ISBN
+                        </p>
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                Wypożyczono: @loan.LoanDate.ToString("dd.MM.yyyy")
+                            </small>
+                        </div>
+                        <div class="mb-2">
+                            <small class="@(loan.DueDate < DateTime.Now ? "text-danger" : "text-muted")">
+                                <i class="fas fa-calendar-check me-1"></i>
+                                Termin zwrotu: @loan.DueDate.ToString("dd.MM.yyyy")
+                            </small>
+                        </div>
+                        @if (loan.DueDate < DateTime.Now)
+                        {
+                            var daysOverdue = (DateTime.Now - loan.DueDate).Days;
+                            <div class="alert alert-danger alert-sm mt-2">
+                                <small>
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    Przeterminowane o <strong>@daysOverdue dni</strong>
+                                </small>
+                            </div>
+                        }
+                        else
+                        {
+                            var daysLeft = (loan.DueDate - DateTime.Now).Days;
+                            <div class="alert @(daysLeft <= 3 ? "alert-warning" : "alert-info") alert-sm mt-2">
+                                <small>
+                                    <i class="fas fa-hourglass-half me-1"></i>
+                                    Pozostało <strong>@daysLeft dni</strong>
+                                </small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-success text-center">
+        <i class="fas fa-check-circle me-2 fa-2x"></i>
+        <h5>Nie masz aktywnych wypożyczeń</h5>
+        <p class="mb-0">Wszystkie książki zostały zwrócone na czas!</p>
+        <div class="mt-3">
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-book me-2"></i>Przeglądaj katalog
+            </a>
+        </div>
+    </div>
+}
+
+@if (Model.Any())
+{
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Przypomnienie:</h6>
+                <ul class="mb-0">
+                    <li>Aby zwrócić książkę, skontaktuj się z bibliotekarzem</li>
+                    <li>Książki można zwrócić wcześniej niż wyznaczony termin</li>
+                    <li>Za przetrzymanie książek mogą być naliczane kary</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}

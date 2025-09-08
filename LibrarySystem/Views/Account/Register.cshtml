@@ -1,55 +1,162 @@
 ﻿@model LibrarySystem.ViewModels.RegisterViewModel
 
 @{
-    ViewData["Title"] = "Rejestracja";
+ViewData["Title"] = "Rejestracja";
 }
 
 <div class="row">
-    <div class="col-md-4 mx-auto">
-        <h2>Rejestracja</h2>
-        <hr />
-        <form asp-action="Register">
-            <div asp-validation-summary="All" class="text-danger"></div>
-            
-            <div class="form-group">
-                <label asp-for="Email"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Rejestracja
+                </h4>
             </div>
-            
-            <div class="form-group">
-                <label asp-for="FirstName"></label>
-                <input asp-for="FirstName" class="form-control" />
-                <span asp-validation-for="FirstName" class="text-danger"></span>
+            <div class="card-body">
+                <form asp-action="Register">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <!-- Wybór typu użytkownika -->
+                    <div class="form-group mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-user-tag me-2"></i>Typ konta
+                        </label>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="UserType" id="librarian" value="Librarian" checked>
+                                    <label class="form-check-label" for="librarian">
+                                        <i class="fas fa-user-tie me-1"></i>Bibliotekarz
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="UserType" id="reader" value="Reader">
+                                    <label class="form-check-label" for="reader">
+                                        <i class="fas fa-user me-1"></i>Czytelnik
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="FirstName" class="form-label">
+                                    <i class="fas fa-user me-2"></i>@Html.DisplayNameFor(m => m.FirstName)
+                                </label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="LastName" class="form-label">
+                                    <i class="fas fa-user me-2"></i>@Html.DisplayNameFor(m => m.LastName)
+                                </label>
+                                <input asp-for="LastName" class="form-control" />
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Email" class="form-label">
+                            <i class="fas fa-envelope me-2"></i>@Html.DisplayNameFor(m => m.Email)
+                        </label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <!-- Pole numer karty - tylko dla czytelników -->
+                    <div class="form-group mb-3" id="cardNumberGroup" style="display: none;">
+                        <label asp-for="CardNumber" class="form-label">
+                            <i class="fas fa-id-card me-2"></i>@Html.DisplayNameFor(m => m.CardNumber)
+                        </label>
+                        <input asp-for="CardNumber" class="form-control" placeholder="np. LIB001" />
+                        <span asp-validation-for="CardNumber" class="text-danger"></span>
+                        <small class="form-text text-muted">Unikalny numer karty bibliotecznej</small>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Password" class="form-label">
+                            <i class="fas fa-lock me-2"></i>@Html.DisplayNameFor(m => m.Password)
+                        </label>
+                        <input asp-for="Password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="ConfirmPassword" class="form-label">
+                            <i class="fas fa-lock me-2"></i>@Html.DisplayNameFor(m => m.ConfirmPassword)
+                        </label>
+                        <input asp-for="ConfirmPassword" class="form-control" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Zarejestruj się
+                        </button>
+                    </div>
+                </form>
             </div>
-            
-            <div class="form-group">
-                <label asp-for="LastName"></label>
-                <input asp-for="LastName" class="form-control" />
-                <span asp-validation-for="LastName" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group">
-                <label asp-for="Password"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group">
-                <label asp-for="ConfirmPassword"></label>
-                <input asp-for="ConfirmPassword" class="form-control" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group pt-3">
-                <button type="submit" class="btn btn-primary">Zarejestruj</button>
-            </div>
-            
-            <div class="form-group">
-                <p>
-                    <a asp-action="Login">Masz już konto? Zaloguj się</a>
+            <div class="card-footer text-center">
+                <p class="mb-0">
+                    Masz już konto?
+                    <a asp-action="Login" class="text-decoration-none">
+                        <i class="fas fa-sign-in-alt me-1"></i>Zaloguj się
+                    </a>
                 </p>
             </div>
-        </form>
+        </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const librarianRadio = document.getElementById('librarian');
+        const readerRadio = document.getElementById('reader');
+        const cardNumberGroup = document.getElementById('cardNumberGroup');
+        const cardNumberInput = document.querySelector('input[name="CardNumber"]');
+
+        function toggleCardNumber() {
+            if (readerRadio.checked) {
+                cardNumberGroup.style.display = 'block';
+                cardNumberInput.required = true;
+                cardNumberInput.setAttribute('data-val', 'true');
+                cardNumberInput.setAttribute('data-val-required', 'Numer karty bibliotecznej jest wymagany dla czytelników');
+            } else {
+                cardNumberGroup.style.display = 'none';
+                cardNumberInput.required = false;
+                cardNumberInput.value = '';
+                cardNumberInput.removeAttribute('data-val');
+                cardNumberInput.removeAttribute('data-val-required');
+
+                const validationSpan = cardNumberInput.parentElement.querySelector('.text-danger');
+                if (validationSpan) {
+                    validationSpan.textContent = '';
+                }
+            }
+        }
+
+        librarianRadio.addEventListener('change', toggleCardNumber);
+        readerRadio.addEventListener('change', toggleCardNumber);
+
+        toggleCardNumber();
+
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            if (readerRadio.checked && !cardNumberInput.value.trim()) {
+                e.preventDefault();
+                const validationSpan = cardNumberInput.parentElement.querySelector('.text-danger');
+                if (validationSpan) {
+                    validationSpan.textContent = 'Numer karty bibliotecznej jest wymagany dla czytelników';
+                }
+                cardNumberInput.focus();
+            }
+        });
+    });
+</script>

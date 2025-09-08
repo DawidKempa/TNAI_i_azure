@@ -28,7 +28,21 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/Account/Login";
         options.LogoutPath = "/Account/Logout";
         options.AccessDeniedPath = "/Account/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+        options.SlidingExpiration = true;
     });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireLibrarianRole", policy => 
+        policy.RequireRole("Librarian"));
+    
+    options.AddPolicy("RequireReaderRole", policy => 
+        policy.RequireRole("Reader"));
+    
+    options.AddPolicy("RequireAnyRole", policy => 
+        policy.RequireRole("Librarian", "Reader"));
+});
 
 var app = builder.Build();
 

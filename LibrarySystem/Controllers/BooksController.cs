@@ -2,11 +2,10 @@
 using LibrarySystem.Core.Models;
 using LibrarySystem.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
 namespace LibrarySystem.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Librarian")]
     public class BooksController : Controller
     {
         private readonly BookService _bookService;
